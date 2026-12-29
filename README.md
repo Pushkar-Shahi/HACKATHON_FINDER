@@ -4,9 +4,15 @@
 
 HackRadar is a full-stack hackathon discovery and tracking platform that runs entirely on Cloudflare: a React SPA served by Workers Static Assets, a Hono API on Cloudflare Workers, Cloudflare D1 for persistence, Better Auth for accounts, and Cron Triggers for synchronization and reminders.
 
-It brings together events from **Devpost, MachineHack, Major League Hacking (MLH) and Unstop** — but only through methods those platforms permit. None of the four currently offers an open events API that HackRadar may use, so every source starts in **Manual Mode**: events arrive through manual entry, CSV import, or an **authorized feed** that an operator has explicit permission to connect. See [Source integration status](#19-source-integration-status-and-limitations).
+It brings together events from **Devpost, MachineHack, Major League Hacking (MLH) and Unstop** — but only through methods those platforms permit. Manual entry and CSV imports are supported. Automated synchronization requires an explicitly authorized HackRadar Feed v1 URL and an authorization reference; no undocumented endpoint is fetched by default. See [Source integration status](#19-source-integration-status-and-limitations).
 
 ---
+
+## Try the local demo
+
+Follow [local setup](#7-local-setup), create a local account, grant administrator access and load the fictional demo events. No external hackathon feed or production account is required to explore the core app. For source permissions and limitations, see [source integration status](#19-source-integration-status-and-limitations).
+
+[CI workflow](.github/workflows/ci.yml) · [Authorized feed format](docs/feed-format.md)
 
 ## Contents
 
@@ -147,8 +153,8 @@ Wrangler is installed as a dev dependency — use it through `npx wrangler …` 
 ## 7. Local setup
 
 ```bash
-git clone https://github.com/<you>/hackradar.git
-cd hackradar
+git clone https://github.com/Pushkar-Shahi/HACKATHON_FINDER.git
+cd HACKATHON_FINDER
 npm install
 cp .dev.vars.example .dev.vars
 # edit .dev.vars: set BETTER_AUTH_SECRET (see below) and make BETTER_AUTH_URL match your dev URL
