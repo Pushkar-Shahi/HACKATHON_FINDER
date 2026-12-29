@@ -2,6 +2,8 @@ import { hackathonInputSchema } from "@shared/schemas";
 import type { ProviderAdapter, NormalizeResult } from "./types";
 import { fetchWithRetry } from "./feed-adapter";
 
+type DevpostEvent = { id?: string | number; title?: string; organization_name?: string; url?: string; thumbnail_url?: string; displayed_location?: {location?: string}; themes?: {name: string}[]; prize_amount?: string; open_state?: string };
+
 export const devpostAdapter: ProviderAdapter = {
   platformId: "devpost",
   displayName: "Devpost",
@@ -25,7 +27,7 @@ export const devpostAdapter: ProviderAdapter = {
         {},
         opts.fetcher,
       );
-      const data = (await res.json()) as any;
+      const data = (await res.json()) as { hackathons?: unknown[] };
       if (!data.hackathons || data.hackathons.length === 0) break;
       records.push(...data.hackathons);
       if (data.hackathons.length < 100) break;
@@ -33,7 +35,9 @@ export const devpostAdapter: ProviderAdapter = {
     }
     return { records, pagesFetched: page, truncated: false };
   },
-  normalizeEvent: (raw: any): NormalizeResult => {
+  normalizeEvent: (value: unknown): NormalizeResult => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return { ok: false, externalId: '', reason: 'Expected an event object' };
+    const raw = value as DevpostEvent;
     try {
       const input = hackathonInputSchema.parse({
         title: raw.title,
@@ -62,7 +66,7 @@ export const devpostAdapter: ProviderAdapter = {
             : raw.displayed_location?.location,
         country: null,
         topics: [],
-        technologies: (raw.themes || []).map((t: any) => t.name).slice(0, 20),
+        technologies: (raw.themes || []).map((t) => t.name).slice(0, 20),
         prizeAmount: null,
         prizeCurrency: null,
         prizeDetails: raw.prize_amount || null,
@@ -77,8 +81,8 @@ export const devpostAdapter: ProviderAdapter = {
           metadata: { fetchedVia: "direct_api" },
         },
       };
-    } catch (e: any) {
-      return { ok: false, externalId: String(raw.id || ""), reason: e.message };
+    } catch (e: unknown) {
+      return { ok: false, externalId: String(raw.id || ""), reason: e instanceof Error ? e.message : String(e) };
     }
   },
 };

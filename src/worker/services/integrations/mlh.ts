@@ -2,6 +2,8 @@ import { hackathonInputSchema } from "@shared/schemas";
 import type { ProviderAdapter, NormalizeResult } from "./types";
 import { fetchWithRetry } from "./feed-adapter";
 
+type MlhEvent = { id?: string | number; name?: string; websiteUrl?: string; url?: string; backgroundUrl?: string; logoUrl?: string; startsAt?: string; endsAt?: string; formatType?: string; location?: string; venueAddress?: {city?: string; state?: string; country?: string}; status?: string };
+
 export const mlhAdapter: ProviderAdapter = {
   platformId: "mlh",
   displayName: "MLH",
@@ -38,13 +40,15 @@ export const mlhAdapter: ProviderAdapter = {
           if (data.props?.upcomingEvents)
             records.push(...data.props.upcomingEvents);
         }
-      } catch (e) {
+      } catch {
         // Ignore missing seasons
       }
     }
     return { records, pagesFetched: 1, truncated: false };
   },
-  normalizeEvent: (raw: any): NormalizeResult => {
+  normalizeEvent: (value: unknown): NormalizeResult => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return { ok: false, externalId: '', reason: 'Expected an event object' };
+    const raw = value as MlhEvent;
     try {
       const input = hackathonInputSchema.parse({
         title: raw.name,
@@ -85,8 +89,8 @@ export const mlhAdapter: ProviderAdapter = {
           metadata: { fetchedVia: "direct_api" },
         },
       };
-    } catch (e: any) {
-      return { ok: false, externalId: String(raw.id || ""), reason: e.message };
+    } catch (e: unknown) {
+      return { ok: false, externalId: String(raw.id || ""), reason: e instanceof Error ? e.message : String(e) };
     }
   },
 };

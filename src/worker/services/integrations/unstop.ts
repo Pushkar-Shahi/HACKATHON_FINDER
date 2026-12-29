@@ -2,6 +2,8 @@ import { hackathonInputSchema } from "@shared/schemas";
 import type { ProviderAdapter, NormalizeResult } from "./types";
 import { fetchWithRetry } from "./feed-adapter";
 
+type UnstopEvent = { id?: string | number; title?: string; organisation?: {name?: string}; public_url?: string; banner_mobile?: {image_url?: string}; start_date?: string; end_date?: string; regnRequirements?: {end_regn_dt?: string}; region?: string; address_with_country_logo?: {address?: string; city?: string; country?: {name?: string}}; required_skills?: {skill_name: string}[]; prizes?: {others?: string}[]; status?: string; updated_at?: string };
+
 export const unstopAdapter: ProviderAdapter = {
   platformId: "unstop",
   displayName: "Unstop",
@@ -25,7 +27,7 @@ export const unstopAdapter: ProviderAdapter = {
         {},
         opts.fetcher,
       );
-      const data = (await res.json()) as any;
+      const data = (await res.json()) as { data?: {data?: unknown[]; current_page: number; last_page: number} };
       if (!data?.data?.data || data.data.data.length === 0) break;
       records.push(...data.data.data);
       if (
@@ -37,7 +39,9 @@ export const unstopAdapter: ProviderAdapter = {
     }
     return { records, pagesFetched: page, truncated: false };
   },
-  normalizeEvent: (raw: any): NormalizeResult => {
+  normalizeEvent: (value: unknown): NormalizeResult => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return { ok: false, externalId: '', reason: 'Expected an event object' };
+    const raw = value as UnstopEvent;
     try {
       const input = hackathonInputSchema.parse({
         title: raw.title,
@@ -66,7 +70,7 @@ export const unstopAdapter: ProviderAdapter = {
         country: raw.address_with_country_logo?.country?.name || null,
         topics: [],
         technologies: (raw.required_skills || [])
-          .map((s: any) => s.skill_name)
+          .map((s) => s.skill_name)
           .slice(0, 20),
         prizeAmount: null,
         prizeCurrency: null,
@@ -84,8 +88,8 @@ export const unstopAdapter: ProviderAdapter = {
           metadata: { fetchedVia: "direct_api" },
         },
       };
-    } catch (e: any) {
-      return { ok: false, externalId: String(raw.id || ""), reason: e.message };
+    } catch (e: unknown) {
+      return { ok: false, externalId: String(raw.id || ""), reason: e instanceof Error ? e.message : String(e) };
     }
   },
 };
