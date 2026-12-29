@@ -4,7 +4,7 @@
 
 HackRadar is a full-stack hackathon discovery and tracking platform that runs entirely on Cloudflare: a React SPA served by Workers Static Assets, a Hono API on Cloudflare Workers, Cloudflare D1 for persistence, Better Auth for accounts, and Cron Triggers for synchronization and reminders.
 
-It brings together events from **Devpost, MachineHack, Major League Hacking (MLH) and Unstop** — but only through methods those platforms permit. Manual entry and CSV imports are supported. The current Devpost, MLH and Unstop adapters also contain direct-fetch implementations; their inclusion is not evidence of permission or platform compliance. Verify authorization before enabling or using those integrations. See [Source integration status](#19-source-integration-status-and-limitations).
+It brings together events from **Devpost, MachineHack, Major League Hacking (MLH) and Unstop** — but only through methods those platforms permit. Manual entry and CSV imports are supported. Automated synchronization requires an explicitly authorized HackRadar Feed v1 URL and an authorization reference; no undocumented endpoint is fetched by default. See [Source integration status](#19-source-integration-status-and-limitations).
 
 ---
 
